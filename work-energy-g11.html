@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سباق مهندسين: الشغل والطاقة — إعداد: أ. رضوان العبسي</title>
+<style>
+  :root {
+    --primary: #0b6e99;
+    --primary-dark: #084d6b;
+    --primary-light: #e3f2fd;
+    --accent: #ff9800;
+    --accent-dark: #e68a00;
+    --bg: #f4f7f6;
+    --text: #1a1a1a;
+    --border: #cfd8dc;
+    --success: #2e7d32;
+    --success-light: #e8f5e9;
+    --danger: #c62828;
+    --danger-light: #ffebee;
+    --gold: #ffd700;
+    --font: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    --shadow: 0 4px 12px rgba(0,0,0,0.1);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    direction: rtl;
+    text-align: right;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  
+  /* ===== تنسيق الحرف الثاني في الرموز الفيزيائية (Subscript) ===== */
+  .symbol-sub {
+    font-size: 0.68em;
+    vertical-align: -0.3em;
+    margin-right: -0.1em;
+    font-weight: bold;
+  }
+  
+  .app-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    position: relative;
+  }
+  .app-header h1 { font-size: 1.8rem; margin-bottom: 0.3rem; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
+  .app-header .subtitle { font-size: 1rem; opacity: 0.9; }
+  .teacher-badge {
+    display: inline-block;
+    margin-top: 0.8rem;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.5);
+    padding: 0.3rem 1.2rem;
+    border-radius: 20px;
+    font-weight: bold;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 0.8rem 2rem;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+  .status-item span { color: var(--primary); }
+  .timer-box { background: var(--primary-light); padding: 0.3rem 1rem; border-radius: 8px; }
+
+  .screen { display: none; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+  .screen.active { display: block; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+  }
+  .card h2 { color: var(--primary); border-right: 4px solid var(--accent); padding-right: 0.6rem; margin-bottom: 1rem; font-size: 1.3rem; }
+
+  .symbol-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.8rem;
+  }
+  .symbol-item {
+    background: var(--primary-light);
+    padding: 0.6rem;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid var(--primary);
+    font-size: 1.05rem;
+  }
+  .symbol-item span { color: var(--danger); font-size: 1.2rem; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  .data-table th, .data-table td {
+    border: 1px solid var(--border);
+    padding: 0.6rem;
+    text-align: center;
+    vertical-align: top;
+  }
+  .data-table th { background: var(--primary); color: #fff; }
+  .data-table tr:nth-child(even) { background: #f9fbfd; }
+  .data-table td.text-right { text-align: right; }
+  .data-table ul { padding-right: 1.2rem; margin: 0; }
+
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-weight: bold; margin-bottom: 0.3rem; }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+  }
+  .btn {
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-dark); transform: translateY(-2px); }
+  .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+  .quiz-question { background: var(--bg); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border-right: 4px solid var(--accent); }
+  .quiz-question h4 { margin-bottom: 0.8rem; color: var(--primary-dark); }
+  .quiz-options { display: grid; gap: 0.5rem; }
+  .quiz-options label {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .quiz-options label:hover { background: var(--primary-light); }
+  .quiz-options input[type="radio"] { margin-left: 0.5rem; accent-color: var(--primary); }
+  
+  .feedback { margin-top: 0.5rem; font-weight: bold; font-size: 0.9rem; padding: 0.5rem; border-radius: 6px; display: none; }
+  .feedback.correct { background: var(--success-light); color: var(--success); display: block; }
+  .feedback.wrong { background: var(--danger-light); color: var(--danger); display: block; }
+
+  .match-container { display: flex; justify-content: space-between; gap: 1rem; }
+  .match-column { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+  .match-item { background: #fff; border: 1px solid var(--border); padding: 0.6rem; border-radius: 6px; text-align: center; }
+  .match-select { width: 100%; margin-top: 0.3rem; padding: 0.4rem; border-radius: 6px; border: 1px solid var(--primary); }
+
+  .highlight { background: #fff3e0; padding: 0.8rem; border-radius: 6px; border-right: 3px solid var(--accent); margin: 0.5rem 0; }
+
+  .result-screen { text-align: center; padding: 2rem; }
+  .score-circle {
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 6px 15px rgba(11,110,153,0.4);
+  }
+  .score-circle .num { font-size: 3rem; font-weight: bold; line-height: 1; }
+  .score-circle .lbl { font-size: 1rem; }
+
+  .lock-message {
+    background: var(--danger-light);
+    color: var(--danger);
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    margin-top: 1rem;
+    display: none;
+    border: 1px solid var(--danger);
+  }
+
+  .concept-map {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .map-node {
+    background: var(--primary-light);
+    border: 2px solid var(--primary);
+    padding: 1rem;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: bold;
+    min-width: 150px;
+  }
+  .map-arrow { font-size: 2rem; color: var(--accent); font-weight: bold; }
+
+  @media (max-width: 768px) {
+    .status-bar { flex-direction: column; gap: 0.5rem; }
+    .match-container { flex-direction: column; }
+    .screen { padding: 1rem; }
+    .card { padding: 1rem; }
+  }
+
+  #lockScreen {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #0b6e99, #084d6b);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .lock-card {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    animation: fadeIn 0.4s ease;
+  }
+  .lock-card h2 { color: #0b6e99; margin-bottom: 0.5rem; font-size: 1.4rem; }
+  .lock-card p { color: #555; font-size: 0.9rem; margin-bottom: 1.2rem; }
+  .pin-inputs { display: flex; justify-content: center; gap: 0.6rem; margin-bottom: 1rem; direction: ltr; }
+  .pin-inputs input {
+    width: 60px; height: 65px;
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    border: 2px solid #0b6e99;
+    border-radius: 10px;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .pin-inputs input:focus { outline: none; border-color: #ff9800; box-shadow: 0 0 0 3px rgba(255,152,0,0.2); }
+  #pinError { color: #c62828; font-weight: bold; height: 22px; margin-bottom: 1rem; }
+  .lock-card button {
+    background: #0b6e99; color: #fff; border: none;
+    padding: 0.8rem 2.5rem; border-radius: 10px;
+    font-size: 1rem; font-weight: bold; cursor: pointer;
+    transition: background 0.2s;
+    font-family: inherit;
+  }
+  .lock-card button:hover { background: #084d6b; }
+  .lock-card .hint-text { color: #888; font-size: 0.78rem; margin-top: 1rem; }
+
+  /* ===== مراجعة الإجابات ===== */
+  .review-box {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 10px;
+    background: #f9fbfd;
+    border: 1px solid var(--border);
+    text-align: right;
+  }
+  .review-box h4 {
+    color: var(--primary);
+    margin-bottom: 0.8rem;
+    border-right: 4px solid var(--accent);
+    padding-right: 0.5rem;
+  }
+  .review-item {
+    padding: 0.7rem 0.9rem;
+    margin-bottom: 0.6rem;
+    border-radius: 8px;
+    border-right: 5px solid;
+    background: #fff;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+  .review-item.correct { border-color: var(--success); background: var(--success-light); }
+  .review-item.wrong { border-color: var(--danger); background: var(--danger-light); }
+  .review-item .q-text { font-weight: bold; margin-bottom: 0.3rem; }
+  .review-item .your-ans { color: var(--danger); }
+  .review-item .correct-ans { color: var(--success); font-weight: bold; }
+  .review-item.correct .your-ans { color: var(--success); }
+  .review-badge {
+    display: inline-block;
+    font-size: 0.8rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: 12px;
+    margin-right: 0.4rem;
+    font-weight: bold;
+  }
+  .badge-correct { background: var(--success); color: #fff; }
+  .badge-wrong { background: var(--danger); color: #fff; }
+</style>
+</head>
+<body>
+
+<div id="lockScreen">
+  <div class="lock-card">
+    <h2>🔒 رمز الدخول مطلوب</h2>
+    <p>يرجى إدخال الرمز المكوّن من 3 أرقام للوصول إلى السباق.</p>
+    <div class="pin-inputs">
+      <input type="tel" id="pin1" maxlength="1" inputmode="numeric" autocomplete="off">
+      <input type="tel" id="pin2" maxlength="1" inputmode="numeric" autocomplete="off">
+      <input type="tel" id="pin3" maxlength="1" inputmode="numeric" autocomplete="off">
+    </div>
+    <p id="pinError"></p>
+    <button onclick="verifyPin()">دخول</button>
+    <p class="hint-text">(نظام الحماية: الرمز يتغير كل 24 ساعة)</p>
+  </div>
+</div>
+
+<header class="app-header">
+  <h1>🏆 سباق مهندسين: الشغل والطاقة</h1>
+  <p class="subtitle">تجربة فكرية تعليمية تفاعلية — الفيزياء للصف الأول الثانوي</p>
+  <div class="teacher-badge">إعداد: أ. رضوان العبسي</div>
+</header>
+
+<div class="status-bar" id="statusBar" style="display: none;">
+  <div class="status-item">👤 الطالب: <span id="displayStudentName">-</span></div>
+  <div class="status-item timer-box">⏱️ الوقت: <span id="displayTimer">00:00</span></div>
+  <div class="status-item">⭐ النقاط: <span id="displayScore">0</span></div>
+</div>
+
+<main id="mainContainer">
+
+  <section class="screen active" id="screen-register">
+    <div class="card" style="max-width: 600px; margin: 2rem auto; border-top: 5px solid var(--accent);">
+      <h2 style="text-align:center; border:none; font-size:1.5rem;">📝 بطاقة المهندس</h2>
+      <p style="text-align:center; margin-bottom:1.5rem; color:#666;">أهلاً بك في السباق! يرجى إدخال بياناتك لبدء التحدي.</p>
+      
+      <div class="form-group">
+        <label>اسم المدرسة:</label>
+        <input type="text" id="inputSchool" placeholder="اكتب اسم مدرستك هنا">
+      </div>
+      <div class="form-group">
+        <label>اسم الطالب (ثلاثي):</label>
+        <input type="text" id="inputName" placeholder="اكتب اسمك الكامل">
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label>الصف:</label>
+          <input type="text" value="الأول الثانوي" disabled style="background:#eee;">
+        </div>
+        <div class="form-group">
+          <label>الشعبة:</label>
+          <input type="text" id="inputSection" placeholder="مثال: أ، ب، ج">
+        </div>
+      </div>
+      
+      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:1rem;" onclick="startGame()">🚀 ابدأ السباق الآن</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-review">
+    <div class="card">
+      <h2>📚 محطة الانطلاق: المراجعة المركزة</h2>
+      <p>قبل الانطلاق، إليك خريطة المفاهيم والرموز الفيزيائية المعتمدة في المنهج. راجعها جيداً لأنها ستساعدك في حل التحديات.</p>
+      
+      <div class="concept-map">
+        <div class="map-node">الشغل (شغ)<br><small>قوة × إزاحة</small></div>
+        <div class="map-arrow">←</div>
+        <div class="map-node">القدرة (قد)<br><small>شغل ÷ زمن</small></div>
+        <div class="map-arrow">←</div>
+        <div class="map-node">الطاقة (طا)<br><small>طاح + طاو</small></div>
+      </div>
+
+      <h3 style="color: var(--primary); margin-top:1.5rem; margin-bottom:0.5rem;">1. الرموز الفيزيائية العربية</h3>
+      <div class="symbol-grid">
+        <div class="symbol-item">الشغل <span>[ شغ ]</span></div>
+        <div class="symbol-item">الإزاحة <span>[ ف ]</span></div>
+        <div class="symbol-item">القوة <span>[ ق ]</span></div>
+        <div class="symbol-item">الزاوية <span>[ هـ ]</span></div>
+        <div class="symbol-item">الزمن <span>[ ز ]</span></div>
+        <div class="symbol-item">شغل الاحتكاك <span>[ شغ<span class="symbol-sub">ح</span> ]</span></div>
+        <div class="symbol-item">قوة الاحتكاك <span>[ ق<span class="symbol-sub">ح</span> ]</span></div>
+        <div class="symbol-item">شغل الجاذبية <span>[ شغ<span class="symbol-sub">د</span> ]</span></div>
+        <div class="symbol-item">قوة الجاذبية <span>[ ق<span class="symbol-sub">د</span> ]</span></div>
+        <div class="symbol-item">شغل المرونة <span>[ شغ<span class="symbol-sub">م</span> ]</span></div>
+        <div class="symbol-item">قوة المرونة <span>[ ق<span class="symbol-sub">م</span> ]</span></div>
+        <div class="symbol-item">ثابت هوك <span>[ هـ ]</span></div>
+        <div class="symbol-item">الاستطالة <span>[ ل ]</span></div>
+        <div class="symbol-item">الارتفاع <span>[ ل ]</span></div>
+        <div class="symbol-item">الكتلة <span>[ ك ]</span></div>
+        <div class="symbol-item">القدرة <span>[ قد ]</span></div>
+        <div class="symbol-item">السرعة <span>[ ع ]</span></div>
+        <div class="symbol-item">الطاقة <span>[ طا ]</span></div>
+        <div class="symbol-item">طاقة الحركة <span>[ طا<span class="symbol-sub">ح</span> ]</span></div>
+        <div class="symbol-item">طاقة الوضع <span>[ طا<span class="symbol-sub">و</span> ]</span></div>
+        <div class="symbol-item">عجلة الجاذبية <span>[ د ]</span></div>
+        <div class="symbol-item">الوزن <span>[ و ]</span></div>
+      </div>
+
+      <h3 style="color: var(--primary); margin-top:1.5rem; margin-bottom:0.5rem;">2. العلاقات الرياضية الأساسية</h3>
+      <table class="data-table">
+        <thead><tr><th>المفهوم</th><th>العلاقة الرياضية</th><th>ملاحظات</th></tr></thead>
+        <tbody>
+          <tr><td>الشغل (في نفس الاتجاه)</td><td>شغ = ق × ف</td><td>الجول = نيوتن.متر</td></tr>
+          <tr><td>الشغل (بزاوية)</td><td>شغ = ق × ف × جتا(هـ)</td><td>هـ الزاوية بين القوة والإزاحة</td></tr>
+          <tr><td>شغل الاحتكاك</td><td>شغ<span class="symbol-sub">ح</span> = - ق<span class="symbol-sub">ح</span> × ف</td><td>دائماً سالب</td></tr>
+          <tr><td>شغل الجاذبية (سقوط)</td><td>شغ<span class="symbol-sub">د</span> = و × ف = ك × د × ف</td><td>موجب</td></tr>
+          <tr><td>شغل الجاذبية (رفع)</td><td>شغ<span class="symbol-sub">د</span> = - و × ف</td><td>سالب</td></tr>
+          <tr><td>شغل المرونة</td><td>شغ<span class="symbol-sub">م</span> = ½ × هـ × ل²</td><td>من المساحة تحت المنحنى</td></tr>
+          <tr><td>القدرة</td><td>قد = شغ / ز</td><td>الوات = جول / ثانية</td></tr>
+          <tr><td>القدرة والسرعة</td><td>قد = ق × ع</td><td>السرعة المتجهة</td></tr>
+          <tr><td>طاقة الحركة</td><td>طا<span class="symbol-sub">ح</span> = ½ × ك × ع²</td><td>تعتمد على مربع السرعة</td></tr>
+          <tr><td>طاقة وضع الجاذبية</td><td>طا<span class="symbol-sub">و</span> = ك × د × ل</td><td>ل الارتفاع</td></tr>
+          <tr><td>الطاقة الميكانيكية</td><td>طا = طا<span class="symbol-sub">ح</span> + طا<span class="symbol-sub">و</span></td><td>ثابتة في غياب الاحتكاك</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="color: var(--primary); margin-top:1.5rem; margin-bottom:0.5rem;">3. وحدات القياس ومكافئتها</h3>
+      <table class="data-table">
+        <thead><tr><th>الكمية</th><th>الوحدة</th><th>المكافئ</th></tr></thead>
+        <tbody>
+          <tr><td>الشغل (شغ)</td><td>جول (J)</td><td>نيوتن.متر = كجم.م²/ث²</td></tr>
+          <tr><td>الشغل (نظام جاوس)</td><td>إرج (Erg)</td><td>10⁻⁷ جول</td></tr>
+          <tr><td>القدرة (قد)</td><td>وات (W)</td><td>جول / ثانية</td></tr>
+          <tr><td>القدرة (كبيرة)</td><td>كيلووات</td><td>1000 وات</td></tr>
+          <tr><td>القدرة (كبيرة جداً)</td><td>ميجاوات</td><td>10⁶ وات</td></tr>
+          <tr><td>القدرة (تقليدية)</td><td>حصان</td><td>≈ 746 وات</td></tr>
+          <tr><td>الطاقة (طا)</td><td>جول (J)</td><td>نفس وحدة الشغل</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="color: var(--primary); margin-top:1.5rem; margin-bottom:0.5rem;">4. شروط حدوث الشغل وحالات انعدامه</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; font-size:0.95rem;">
+        <div class="highlight">
+          <strong>شروط حدوث الشغل:</strong>
+          <ul style="padding-right:1.2rem;">
+            <li>وجود قوة مؤثرة.</li>
+            <li>إزاحة للجسم في اتجاه القوة.</li>
+          </ul>
+        </div>
+        <div class="highlight">
+          <strong>حالات انعدام الشغل (شغ = 0):</strong>
+          <ul style="padding-right:1.2rem;">
+            <li>القوة = صفر.</li>
+            <li>الإزاحة = صفر.</li>
+            <li>الزاوية بين القوة والإزاحة = 90° (القوة عمودية على الإزاحة).</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="color: var(--primary); margin-top:1.5rem; margin-bottom:0.5rem;">5. التعريفات والمفاهيم الأساسية</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; font-size:0.9rem;">
+        <div class="highlight"><strong>الشغل:</strong> يُبذل شغل عندما تؤثر قوة على جسم وتحركه مسافة في اتجاه تأثير القوة.</div>
+        <div class="highlight"><strong>الجول:</strong> الشغل المبذول عندما تؤثر قوة مقدارها 1 نيوتن على جسم فتزيحه مسافة 1 متر في اتجاهها.</div>
+        <div class="highlight"><strong>الإرج:</strong> وحدة الشغل في نظام جاوس، وتساوي 10⁻⁷ جول.</div>
+        <div class="highlight"><strong>القدرة:</strong> هي معدل بذل الشغل (أو معدل تحويل الطاقة) بالنسبة للزمن.</div>
+        <div class="highlight"><strong>الوات:</strong> القدرة على بذل شغل مقداره 1 جول في زمن قدره 1 ثانية.</div>
+        <div class="highlight"><strong>الحصان:</strong> وحدة قدرة تساوي تقريباً 746 وات.</div>
+        <div class="highlight"><strong>الطاقة:</strong> هي القدرة على إنجاز شغل.</div>
+        <div class="highlight"><strong>طاقة الحركة:</strong> طاقة يمتلكها الجسم بسبب حركته.</div>
+        <div class="highlight"><strong>طاقة الوضع:</strong> طاقة يمتلكها الجسم بسبب موقعه أو حالته.</div>
+        <div class="highlight"><strong>الطاقة الميكانيكية:</strong> مجموع طاقة الحركة وطاقة الوضع لجسم.</div>
+        <div class="highlight"><strong>مبدأ بقاء الطاقة:</strong> الطاقة لا تفنى ولا تستحدث من العدم، ولكنها تتحول من شكل إلى آخر.</div>
+      </div>
+
+      <!-- القسم الجديد: العوامل المؤثرة ونوع التناسب -->
+      <h3 style="color: var(--primary); margin-top:1.5rem; margin-bottom:0.5rem;">6. العوامل التي تعتمد عليها الكميات الفيزيائية ونوع التناسب</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>الكمية الفيزيائية</th>
+            <th>العلاقة الرياضية</th>
+            <th>تعتمد على</th>
+            <th>نوع التناسب</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الشغل (شغ)</strong></td>
+            <td>شغ = ق × ف × جتا(هـ)</td>
+            <td class="text-right">
+              <ul>
+                <li>القوة (ق)</li>
+                <li>الإزاحة (ف)</li>
+                <li>الزاوية (هـ)</li>
+              </ul>
+            </td>
+            <td class="text-right">
+              <ul>
+                <li><strong>طردي</strong> مع (ق)</li>
+                <li><strong>طردي</strong> مع (ف)</li>
+                <li><strong>يعتمد على جتا (هـ):</strong> أعظمي عند 0°، وصفر عند 90°</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>القدرة (قد)</strong></td>
+            <td>قد = شغ / ز = ق × ع</td>
+            <td class="text-right">
+              <ul>
+                <li>الشغل (شغ)</li>
+                <li>الزمن (ز)</li>
+                <li>القوة (ق)</li>
+                <li>السرعة (ع)</li>
+              </ul>
+            </td>
+            <td class="text-right">
+              <ul>
+                <li><strong>طردي</strong> مع (شغ)</li>
+                <li><strong>عكسي</strong> مع (ز)</li>
+                <li><strong>طردي</strong> مع (ق)</li>
+                <li><strong>طردي</strong> مع (ع)</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>طاقة الحركة (طا<span class="symbol-sub">ح</span>)</strong></td>
+            <td>طا<span class="symbol-sub">ح</span> = ½ × ك × ع²</td>
+            <td class="text-right">
+              <ul>
+                <li>الكتلة (ك)</li>
+                <li>السرعة (ع)</li>
+              </ul>
+            </td>
+            <td class="text-right">
+              <ul>
+                <li><strong>طردي</strong> مع (ك)</li>
+                <li><strong>طردي</strong> مع مربع السرعة (ع²)</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>طاقة الوضع (طا<span class="symbol-sub">و</span>)</strong></td>
+            <td>طا<span class="symbol-sub">و</span> = ك × د × ل</td>
+            <td class="text-right">
+              <ul>
+                <li>الكتلة (ك)</li>
+                <li>عجلة الجاذبية (د)</li>
+                <li>الارتفاع (ل)</li>
+              </ul>
+            </td>
+            <td class="text-right">
+              <ul>
+                <li><strong>طردي</strong> مع (ك)</li>
+                <li><strong>طردي</strong> مع (د)</li>
+                <li><strong>طردي</strong> مع (ل)</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="highlight" style="margin-top:0.8rem;">
+        <strong>💡 ملاحظة:</strong> تنبيه للطالب — التناسب الطردي يعني: (إذا تضاعف أحد العاملين، تضاعفت الكمية). التناسب العكسي يعني: (إذا تضاعف أحد العاملين، انخفضت الكمية إلى النصف).
+      </div>
+
+      <div style="text-align:center; margin-top:2rem;">
+        <button class="btn btn-accent" onclick="startTimer(); goToScreen('screen-challenge1')">⚡ أنا جاهز للتحدي الأول</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-challenge1">
+    <div class="card">
+      <h2>🏁 المحطة الأولى: أساسيات المهندس (مفاهيم ووحدات)</h2>
+      <p>أجب عن الأسئلة التالية لتجمع النقاط. كل إجابة صحيحة = 10 نقاط. <strong>يجب أن تحصل على 50% للانتقال.</strong></p>
+      
+      <div id="c1-questions"></div>
+      
+      <div style="text-align:center; margin-top:1rem;">
+        <button id="c1-btn" class="btn btn-primary" onclick="submitChallenge1()">تحقق من إجاباتي</button>
+      </div>
+      <div id="c1-feedback" style="margin-top:1rem; text-align:center; font-weight:bold;"></div>
+      <div id="c1-lock" class="lock-message"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-challenge2">
+    <div class="card">
+      <h2>⚙️ المحطة الثانية: مختبر الحسابات (قوانين الشغل والقدرة)</h2>
+      <p>استخدم ورقة وقلم للحسابات، ثم اختر الإجابة الصحيحة. كل إجابة صحيحة = 15 نقطة. <strong>يجب أن تحصل على 50% للانتقال.</strong></p>
+      
+      <div id="c2-questions"></div>
+      
+      <div style="text-align:center; margin-top:1rem;">
+        <button id="c2-btn" class="btn btn-primary" onclick="submitChallenge2()">تحقق من إجاباتي</button>
+      </div>
+      <div id="c2-feedback" style="margin-top:1rem; text-align:center; font-weight:bold;"></div>
+      <div id="c2-lock" class="lock-message"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-challenge3">
+    <div class="card">
+      <h2>🏭 المحطة الثالثة: مهندس التطبيقات (تحولات الطاقة)</h2>
+      <p>هنا نوظف العلم في حياتنا. كل إجابة صحيحة = 15 نقطة. <strong>يجب أن تحصل على 50% للانتقال.</strong></p>
+      
+      <div id="c3-questions"></div>
+      
+      <div style="text-align:center; margin-top:1rem;">
+        <button id="c3-btn" class="btn btn-primary" onclick="submitChallenge3()">تحقق من إجاباتي</button>
+      </div>
+      <div id="c3-feedback" style="margin-top:1rem; text-align:center; font-weight:bold;"></div>
+      <div id="c3-lock" class="lock-message"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-challenge4">
+    <div class="card">
+      <h2>🧩 المحطة الرابعة: التحدي الذهني (مزاوجة وعلل)</h2>
+      <p>صل بين المفاهيم، واختر التعليل الصحيح. كل جزء صحيح = 10 نقاط. <strong>يجب أن تحصل على 50% للانتقال.</strong></p>
+      
+      <h3 style="margin-top:1rem;">أولاً: المزاوجة</h3>
+      <div class="match-container" id="matchContainer"></div>
+
+      <h3 style="margin-top:2rem;">ثانياً: العلل والمصطلحات</h3>
+      <div id="c4-questions"></div>
+
+      <div style="text-align:center; margin-top:1rem;">
+        <button id="c4-btn" class="btn btn-primary" onclick="submitChallenge4()">تحقق من إجاباتي</button>
+      </div>
+      <div id="c4-feedback" style="margin-top:1rem; text-align:center; font-weight:bold;"></div>
+      <div id="c4-lock" class="lock-message"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-result">
+    <div class="card result-screen">
+      <h2 style="border:none; color: var(--accent); font-size: 2rem;">🎉 انتهى السباق!</h2>
+      
+      <div class="score-circle">
+        <div class="num" id="finalScore">0</div>
+        <div class="lbl" id="finalScoreLabel">من 0 نقطة</div>
+      </div>
+
+      <h3 id="finalMessage" style="color: var(--primary); margin-bottom: 1rem;">أحسنت!</h3>
+      <p>لقد أكملت جميع محطات السباق بنجاح.</p>
+      
+      <div style="text-align:right; background:var(--bg); padding:1.5rem; border-radius:8px; margin:2rem 0;">
+        <h4>📋 ملخص أداء المهندس:</h4>
+        <p><strong>الاسم:</strong> <span id="resName"></span></p>
+        <p><strong>المدرسة:</strong> <span id="resSchool"></span></p>
+        <p><strong>الشعبة:</strong> <span id="resSection"></span></p>
+        <p><strong>الوقت المستغرق:</strong> <span id="resTime"></span></p>
+      </div>
+
+      <button class="btn btn-outline" onclick="location.reload()">🔄 إعادة السباق</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function() {
+  if (sessionStorage.getItem('unlocked') === 'true') {
+    document.getElementById('lockScreen').style.display = 'none';
+    return;
+  }
+  let firstOpenDate = localStorage.getItem('firstOpenDate_work');
+  if (!firstOpenDate) {
+    firstOpenDate = Date.now();
+    localStorage.setItem('firstOpenDate_work', firstOpenDate);
+  }
+  const daysElapsed = Math.floor((Date.now() - firstOpenDate) / (1000 * 60 * 60 * 24));
+  const correctPin = (daysElapsed % 2 === 0) ? '123' : '321';
+
+  window.verifyPin = function() {
+    const entered = document.getElementById('pin1').value + document.getElementById('pin2').value + document.getElementById('pin3').value;
+    if (entered === correctPin) {
+      sessionStorage.setItem('unlocked', 'true');
+      document.getElementById('lockScreen').style.display = 'none';
+    } else {
+      document.getElementById('pinError').textContent = '❌ الرمز غير صحيح. حاول مرة أخرى.';
+      document.getElementById('pin1').value = '';
+      document.getElementById('pin2').value = '';
+      document.getElementById('pin3').value = '';
+      document.getElementById('pin1').focus();
+    }
+  };
+
+  const pins = ['pin1', 'pin2', 'pin3'];
+  pins.forEach((id, index) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', (e) => {
+      const val = e.target.value.replace(/\D/g, '');
+      e.target.value = val.slice(-1);
+      if (val && index < pins.length - 1) document.getElementById(pins[index + 1]).focus();
+      if (index === pins.length - 1 && val && document.getElementById('pin1').value && document.getElementById('pin2').value) verifyPin();
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !e.target.value && index > 0) document.getElementById(pins[index - 1]).focus();
+    });
+  });
+  document.getElementById('pin1').focus();
+})();
+
+let studentData = { name: '', school: '', section: '' };
+let score = 0;
+let timerInterval;
+let seconds = 0;
+let isGameActive = false;
+
+const LOCK_TIME_MS = 15 * 60 * 1000; 
+const MAX_ATTEMPTS = 2;
+let attempts = {
+  1: { count: 0, lockUntil: 0 },
+  2: { count: 0, lockUntil: 0 },
+  3: { count: 0, lockUntil: 0 },
+  4: { count: 0, lockUntil: 0 }
+};
+
+function goToScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startGame() {
+  const name = document.getElementById('inputName').value.trim();
+  const school = document.getElementById('inputSchool').value.trim();
+  const section = document.getElementById('inputSection').value.trim();
+
+  if (!name || !school) {
+    alert('الرجاء إدخال اسم الطالب واسم المدرسة للمتابعة.');
+    return;
+  }
+
+  studentData = { name, school, section };
+  document.getElementById('displayStudentName').textContent = name;
+  document.getElementById('statusBar').style.display = 'flex';
+  
+  goToScreen('screen-review');
+}
+
+function startTimer() {
+  if (isGameActive) return;
+  isGameActive = true;
+  seconds = 0;
+  timerInterval = setInterval(() => {
+    seconds++;
+    const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const secs = (seconds % 60).toString().padStart(2, '0');
+    document.getElementById('displayTimer').textContent = `${mins}:${secs}`;
+  }, 1000);
+}
+
+function updateScore(points) {
+  score += points;
+  document.getElementById('displayScore').textContent = score;
+}
+
+function showFeedback(elementId, text, isCorrect) {
+  const el = document.getElementById(elementId);
+  el.textContent = text;
+  el.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+  el.style.display = 'block';
+}
+
+/* ===== دالة عرض مراجعة الإجابات ===== */
+function renderReview(containerId, questions, groupName) {
+  const container = document.getElementById(containerId);
+  const html = questions.map((q, i) => {
+    const selected = document.querySelector(`input[name="${groupName}_q${i}"]:checked`);
+    const selectedVal = selected ? +selected.value : null;
+    const isCorrect = selectedVal === q.ans;
+    const yourAns = selectedVal !== null ? q.opts[selectedVal] : 'لم تجب';
+    return `
+      <div class="review-item ${isCorrect ? 'correct' : 'wrong'}">
+        <div class="q-text">
+          <span class="review-badge ${isCorrect ? 'badge-correct' : 'badge-wrong'}">${isCorrect ? '✓ صحيح' : '✗ خطأ'}</span>
+          ${i + 1}. ${q.q}
+        </div>
+        <div>إجابتك: <span class="your-ans">${yourAns}</span></div>
+        ${!isCorrect ? `<div>الإجابة الصحيحة: <span class="correct-ans">${q.opts[q.ans]}</span></div>` : ''}
+      </div>
+    `;
+  }).join('');
+  container.innerHTML = `<div class="review-box"><h4>📋 مراجعة الإجابات</h4>${html}</div>`;
+  container.style.display = 'block';
+}
+
+const questionsC1 = [
+  { q: 'ما هي شروط بذل الشغل؟', opts: ['وجود قوة فقط', 'وجود إزاحة فقط', 'وجود قوة وإزاحة في اتجاهها', 'وجود زمن'], ans: 2 },
+  { q: 'الشغل كمية:', opts: ['متجهة', 'قياسية', 'أساسية', 'مشتقة فقط'], ans: 1 },
+  { q: 'وحدة قياس الشغل في النظام الدولي هي:', opts: ['النيوتن', 'الواط', 'الجول', 'الإرج'], ans: 2 },
+  { q: '1 جول يساوي كم إرج؟', opts: ['10⁵ إرج', '10⁶ إرج', '10⁷ إرج', '10⁸ إرج'], ans: 2 },
+  { q: 'الحصان الواحد يساوي كم وات تقريباً؟', opts: ['500 وات', '746 وات', '1000 وات', '10⁶ وات'], ans: 1 },
+  { q: 'متى يكون الشغل المبذول صفراً؟', opts: ['عندما تكون القوة عمودية على الإزاحة', 'عندما تكون القوة في اتجاه الإزاحة', 'عندما تكون القوة سالبة', 'عندما يتحرك الجسم بسرعة ثابتة'], ans: 0 },
+  { q: 'شغل قوة الاحتكاك يكون دائماً:', opts: ['موجباً', 'سالباً', 'صفراً', 'يعتمد على الزاوية'], ans: 1 },
+  { q: 'وحدة قياس القدرة هي:', opts: ['الجول', 'النيوتن', 'الواط', 'الإرج'], ans: 2 },
+  { q: 'مبدأ بقاء الطاقة ينص على أن الطاقة:', opts: ['تفنى', 'تستحدث', 'لا تفنى ولا تستحدث', 'تتحول إلى كتلة'], ans: 2 },
+  { q: 'طاقة يمتلكها الجسم بسبب موقعه تسمى:', opts: ['طاقة الحركة', 'طاقة الوضع', 'الطاقة الميكانيكية', 'الطاقة الداخلية'], ans: 1 }
+];
+
+const questionsC2 = [
+  { q: 'قوة 20 نيوتن تزيح جسماً 3 متر في نفس اتجاهها. الشغل المبذول:', opts: ['6 جول', '23 جول', '60 جول', '0 جول'], ans: 2 },
+  { q: 'قوة 100 نيوتن تصنع زاوية 60° مع الأفق وتزيح جسماً 2 متر. الشغل المبذول (جتا 60 = 0.5):', opts: ['200 جول', '100 جول', '50 جول', '0 جول'], ans: 1 },
+  { q: 'آلة ترفع جسماً وزنه 200 نيوتن لمسافة 5 متر في 10 ثوان. القدرة:', opts: ['100 وات', '1000 وات', '2000 وات', '40 وات'], ans: 0 },
+  { q: 'محرك قدرته 500 وات يبذل شغلاً لمدة 4 ثوان. الشغل المبذول:', opts: ['125 جول', '2000 جول', '500 جول', '200 جول'], ans: 1 },
+  { q: 'جسم كتلته 4 كجم يتحرك بسرعة 10 م/ث. طاقة حركته:', opts: ['40 جول', '200 جول', '400 جول', '20 جول'], ans: 1 },
+  { q: 'جسم كتلته 2 كجم يرتفع لمسافة 5 متر (د = 10 م/ث²). طاقة وضعه:', opts: ['10 جول', '50 جول', '100 جول', '200 جول'], ans: 2 },
+  { q: 'سيارة تسير بسرعة 20 م/ث وقوة محركها 500 نيوتن. القدرة:', opts: ['25 وات', '1000 وات', '10000 وات', '5000 وات'], ans: 2 },
+  { q: 'تحويل 5 جول إلى إرج:', opts: ['5 × 10⁵ إرج', '5 × 10⁶ إرج', '5 × 10⁷ إرج', '5 × 10⁸ إرج'], ans: 2 },
+  { q: 'تحويل 2 حصان إلى وات:', opts: ['1492 وات', '1000 وات', '746 وات', '2000 وات'], ans: 0 },
+  { q: 'جسم يسقط من ارتفاع، ماذا يحدث لطاقة الوضع وطاقة الحركة؟', opts: ['طاو تقل، طاح تزداد', 'طاو تزداد، طاح تقل', 'كلاهما يزداد', 'كلاهما يقل'], ans: 0 }
+];
+
+const questionsC3 = [
+  { q: 'المصباح الكهربائي يحول الطاقة الكهربائية إلى:', opts: ['ضوئية فقط', 'حرارية فقط', 'ضوئية وحرارية', 'حركية'], ans: 2 },
+  { q: 'السيارة تحول الطاقة الكيميائية (الوقود) إلى:', opts: ['كهربائية', 'حركية وحرارية', 'ضوئية', 'نووية'], ans: 1 },
+  { q: 'في المروحة، التحول هو:', opts: ['كهربائية ← حركية', 'حركية ← كهربائية', 'حرارية ← كهربائية', 'كيميائية ← حركية'], ans: 0 },
+  { q: 'عند رمي كرة لأعلى، تتحول طاقة الحركة إلى:', opts: ['طاقة وضع', 'طاقة كهربائية', 'طاقة حرارية', 'طاقة نووية'], ans: 0 },
+  { q: 'في محطة توليد الكهرباء، التوربينات تحول الطاقة:', opts: ['الكهربائية إلى الحركية', 'الحركية إلى الكهربائية', 'الحرارية إلى النووية', 'الكيميائية إلى الضوئية'], ans: 1 },
+  { q: 'علل: شغل الجاذبية يكون سالباً عند رفع الجسم.', opts: ['لأن قوة الجاذبية عكس اتجاه الإزاحة', 'لأن الجاذبية قوة كبيرة', 'لأن الجسم يتحرك ببطء', 'لأن الارتفاع صغير'], ans: 0 },
+  { q: 'علل: لا يبذل شغل عند حمل حقيبة والمشي بها أفقياً.', opts: ['لأن القوة عمودية على الإزاحة', 'لأن الحقيبة ثقيلة', 'لأن المسافة كبيرة', 'لأن الزمن طويل'], ans: 0 },
+  { q: 'علل: الاحتكاك يقلل من الطاقة الميكانيكية.', opts: ['لأنه يحولها إلى طاقة حرارية', 'لأنه يزيد السرعة', 'لأنه يقلل الكتلة', 'لأنه يزيد الجاذبية'], ans: 0 },
+  { q: 'لاعب يرفع ثقلاً مسافة 2 متر بقوة 500 نيوتن، ثم يمشي به أفقياً 5 متر. ما الشغل الكلي؟', opts: ['1000 جول', '3500 جول', '2500 جول', '0 جول'], ans: 0 },
+  { q: 'أي مما يلي ليس من أشكال الطاقة؟', opts: ['طاقة الحركة', 'طاقة الوضع', 'طاقة الاحتكاك', 'الطاقة الكهربائية'], ans: 2 }
+];
+
+const questionsC4 = [
+  { q: 'علل: الشغل كمية قياسية رغم أنه حاصل ضرب قوة (متجهة) في إزاحة (متجهة).', opts: ['لأنه حاصل ضرب قياسي (ضرب نقطي)', 'لأن القوة قياسية', 'لأن الإزاحة قياسية', 'لأنه لا يعتمد على الاتجاه'], ans: 0 },
+  { q: 'علل: وحدة الجول تساوي نيوتن.متر.', opts: ['لأن الشغل = قوة × إزاحة', 'لأن القدرة = شغل / زمن', 'لأن الطاقة = كتلة × سرعة', 'لأن القوة = كتلة × عجلة'], ans: 0 },
+  { q: 'علل: عند رفع جسم بسرعة ثابتة، الشغل المبذول يساوي التغير في طاقة الوضع.', opts: ['لأن الشغل يذهب كله لزيادة طاقة الوضع', 'لأن السرعة ثابتة', 'لأن طاقة الحركة تزداد', 'لأن الاحتكاك معدوم'], ans: 0 },
+  { q: 'المصطلح العلمي: "الشغل المبذول عندما تؤثر قوة مقدارها 1 نيوتن على جسم فتزيحه مسافة 1 متر في اتجاهها" هو:', opts: ['الوات', 'الجول', 'الإرج', 'الحصان'], ans: 1 },
+  { q: 'المصطلح العلمي: "معدل بذل الشغل بالنسبة للزمن" هو:', opts: ['الطاقة', 'القدرة', 'الشغل', 'القوة'], ans: 1 },
+  { q: 'المصطلح العلمي: "الطاقة لا تفنى ولا تستحدث من العدم ولكنها تتحول من شكل إلى آخر" هو:', opts: ['مبدأ بقاء الطاقة', 'قانون نيوتن الأول', 'قانون الجذب', 'قانون أوم'], ans: 0 }
+];
+
+const matchPairs = [
+  { left: 'الشغل', right: 'قوة × إزاحة' },
+  { left: 'القدرة', right: 'شغل / زمن' },
+  { left: 'طاقة الحركة', right: '½ × ك × ع²' },
+  { left: 'طاقة الوضع', right: 'ك × د × ل' },
+  { left: 'مبدأ بقاء الطاقة', right: 'الطاقة لا تفنى ولا تستحدث' },
+  { left: 'الواط', right: 'جول / ثانية' },
+  { left: 'الجول', right: 'نيوتن . متر' }
+];
+
+function renderQuestions(containerId, questions, groupName) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = questions.map((q, i) => `
+    <div class="quiz-question">
+      <h4>${i + 1}. ${q.q}</h4>
+      <div class="quiz-options">
+        ${q.opts.map((opt, j) => `
+          <label>
+            <input type="radio" name="${groupName}_q${i}" value="${j}">
+            ${opt}
+          </label>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderMatch() {
+  const container = document.getElementById('matchContainer');
+  const lefts = matchPairs.map(p => p.left);
+  const rights = matchPairs.map(p => p.right).sort(() => Math.random() - 0.5);
+  
+  container.innerHTML = `
+    <div class="match-column">
+      <h4 style="text-align:center; margin-bottom:0.5rem; color:var(--primary);">المفهوم</h4>
+      ${lefts.map((l, i) => `<div class="match-item">${l}</div>`).join('')}
+    </div>
+    <div class="match-column">
+      <h4 style="text-align:center; margin-bottom:0.5rem; color:var(--primary);">الاختيار</h4>
+      ${lefts.map((_, i) => `
+        <div class="match-item" style="padding:0.4rem;">
+          <select class="match-select" id="match_${i}">
+            <option value="">-- اختر --</option>
+            ${rights.map((r, j) => `<option value="${r}">${r}</option>`).join('')}
+          </select>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+renderQuestions('c1-questions', questionsC1, 'c1');
+renderQuestions('c2-questions', questionsC2, 'c2');
+renderQuestions('c3-questions', questionsC3, 'c3');
+renderQuestions('c4-questions', questionsC4, 'c4');
+renderMatch();
+
+function checkAttempts(stage, lockEl) {
+  const now = Date.now();
+  const state = attempts[stage];
+
+  if (now < state.lockUntil) {
+    const remaining = Math.ceil((state.lockUntil - now) / 1000);
+    const mins = Math.floor(remaining / 60);
+    const secs = remaining % 60;
+    lockEl.textContent = `⛔ لا يمكنك إعادة المحاولة الآن. يرجى الانتظار ${mins} دقيقة و ${secs} ثانية.`;
+    lockEl.style.display = 'block';
+    return false;
+  }
+
+  if (state.count >= MAX_ATTEMPTS) {
+    state.lockUntil = now + LOCK_TIME_MS;
+    state.count = 0;
+    lockEl.textContent = `⛔ لقد استنفدت محاولاتك. يرجى الانتظار 15 دقيقة قبل إعادة المحاولة.`;
+    lockEl.style.display = 'block';
+    return false;
+  }
+
+  lockEl.style.display = 'none';
+  state.count++;
+  return true;
+}
+
+/* ===== دالة التحقق من الأسئلة (مع عرض المراجعة) ===== */
+function checkQuestions(stage, questions, groupName, btnId, feedbackId, lockId, pointsPerQ, nextScreen) {
+  const lockEl = document.getElementById(lockId);
+
+  if (!checkAttempts(stage, lockEl)) return;
+
+  let correctCount = 0;
+  let total = questions.length;
+
+  questions.forEach((q, i) => {
+    const selected = document.querySelector(`input[name="${groupName}_q${i}"]:checked`);
+    if (selected && +selected.value === q.ans) {
+      correctCount++;
+    }
+  });
+
+  const percentage = (correctCount / total) * 100;
+  const earnedPoints = correctCount * pointsPerQ;
+  updateScore(earnedPoints);
+
+  const passed = percentage >= 50;
+  const msg = `أجبت بشكل صحيح على ${correctCount} من ${total} أسئلة (${percentage.toFixed(0)}%). حصلت على ${earnedPoints} نقطة. ${passed ? '✅ نجحت في المحطة!' : '❌ لم تحقق 50% المطلوبة للانتقال.'}`;
+  
+  showFeedback(feedbackId, msg, passed);
+
+  // عرض مراجعة الإجابات
+  const reviewContainerId = `review-${groupName}`;
+  let reviewEl = document.getElementById(reviewContainerId);
+  if (!reviewEl) {
+    reviewEl = document.createElement('div');
+    reviewEl.id = reviewContainerId;
+    document.getElementById(feedbackId).parentNode.appendChild(reviewEl);
+  }
+  renderReview(reviewContainerId, questions, groupName);
+
+  if (passed && nextScreen) {
+    setTimeout(() => goToScreen(nextScreen), 3500);
+  } else {
+    const state = attempts[stage];
+    if (state.count >= MAX_ATTEMPTS) {
+      const now = Date.now();
+      state.lockUntil = now + LOCK_TIME_MS;
+      state.count = 0;
+      lockEl.textContent = `⛔ لقد استنفدت محاولاتك لهذه المحطة. يرجى الانتظار 15 دقيقة.`;
+      lockEl.style.display = 'block';
+    }
+  }
+}
+
+function submitChallenge1() { checkQuestions(1, questionsC1, 'c1', 'c1-btn', 'c1-feedback', 'c1-lock', 10, 'screen-challenge2'); }
+function submitChallenge2() { checkQuestions(2, questionsC2, 'c2', 'c2-btn', 'c2-feedback', 'c2-lock', 15, 'screen-challenge3'); }
+function submitChallenge3() { checkQuestions(3, questionsC3, 'c3', 'c3-btn', 'c3-feedback', 'c3-lock', 15, 'screen-challenge4'); }
+
+/* ===== دالة التحدي الرابع (مع مراجعة المزاوجة والعلل) ===== */
+function submitChallenge4() {
+  const lockEl = document.getElementById('c4-lock');
+  if (!checkAttempts(4, lockEl)) return;
+
+  let matchCorrect = 0;
+  let matchReviewHtml = '';
+  matchPairs.forEach((pair, i) => {
+    const selected = document.getElementById(`match_${i}`).value;
+    const isCorrect = selected === pair.right;
+    if (isCorrect) matchCorrect++;
+    matchReviewHtml += `
+      <div class="review-item ${isCorrect ? 'correct' : 'wrong'}">
+        <div class="q-text">
+          <span class="review-badge ${isCorrect ? 'badge-correct' : 'badge-wrong'}">${isCorrect ? '✓ صحيح' : '✗ خطأ'}</span>
+          ${pair.left}
+        </div>
+        <div>إجابتك: <span class="your-ans">${selected || 'لم تختر'}</span></div>
+        ${!isCorrect ? `<div>الإجابة الصحيحة: <span class="correct-ans">${pair.right}</span></div>` : ''}
+      </div>
+    `;
+  });
+  
+  let reasonCorrect = 0;
+  let reasonReviewHtml = '';
+  questionsC4.forEach((q, i) => {
+    const selected = document.querySelector(`input[name="c4_q${i}"]:checked`);
+    const selectedVal = selected ? +selected.value : null;
+    const isCorrect = selectedVal === q.ans;
+    if (isCorrect) reasonCorrect++;
+    const yourAns = selectedVal !== null ? q.opts[selectedVal] : 'لم تجب';
+    reasonReviewHtml += `
+      <div class="review-item ${isCorrect ? 'correct' : 'wrong'}">
+        <div class="q-text">
+          <span class="review-badge ${isCorrect ? 'badge-correct' : 'badge-wrong'}">${isCorrect ? '✓ صحيح' : '✗ خطأ'}</span>
+          ${i + 1}. ${q.q}
+        </div>
+        <div>إجابتك: <span class="your-ans">${yourAns}</span></div>
+        ${!isCorrect ? `<div>الإجابة الصحيحة: <span class="correct-ans">${q.opts[q.ans]}</span></div>` : ''}
+      </div>
+    `;
+  });
+
+  const totalItems = matchPairs.length + questionsC4.length;
+  const totalCorrect = matchCorrect + reasonCorrect;
+  const percentage = (totalCorrect / totalItems) * 100;
+  const earned = (matchCorrect + reasonCorrect) * 10;
+  updateScore(earned);
+
+  const passed = percentage >= 50;
+  const msg = `المزاوجة: ${matchCorrect}/${matchPairs.length} | العلل: ${reasonCorrect}/${questionsC4.length}. حصلت على ${earned} نقطة (${percentage.toFixed(0)}%). ${passed ? '✅ نجحت في المحطة!' : '❌ لم تحقق 50% المطلوبة.'}`;
+  showFeedback('c4-feedback', msg, passed);
+
+  // عرض المراجعة
+  const reviewEl = document.getElementById('c4-review');
+  if (reviewEl) reviewEl.remove();
+  const newReview = document.createElement('div');
+  newReview.id = 'c4-review';
+  newReview.innerHTML = `
+    <div class="review-box">
+      <h4>📋 مراجعة المزاوجة</h4>
+      ${matchReviewHtml}
+    </div>
+    <div class="review-box">
+      <h4>📋 مراجعة العلل والمصطلحات</h4>
+      ${reasonReviewHtml}
+    </div>
+  `;
+  document.getElementById('c4-feedback').parentNode.appendChild(newReview);
+
+  if (passed) {
+    setTimeout(() => showFinalResults(), 3500);
+  } else {
+    const state = attempts[4];
+    if (state.count >= MAX_ATTEMPTS) {
+      const now = Date.now();
+      state.lockUntil = now + LOCK_TIME_MS;
+      state.count = 0;
+      lockEl.textContent = `⛔ لقد استنفدت محاولاتك لهذه المحطة. يرجى الانتظار 15 دقيقة.`;
+      lockEl.style.display = 'block';
+    }
+  }
+}
+
+/* ===== دالة عرض النتائج النهائية (مع المجموع الكلي) ===== */
+function showFinalResults() {
+  clearInterval(timerInterval);
+  
+  document.getElementById('resName').textContent = studentData.name;
+  document.getElementById('resSchool').textContent = studentData.school;
+  document.getElementById('resSection').textContent = studentData.section || 'غير محدد';
+  
+  const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const secs = (seconds % 60).toString().padStart(2, '0');
+  document.getElementById('resTime').textContent = `${mins}:${secs}`;
+
+  // حساب المجموع الكلي للسباق
+  const maxScore = 
+    (questionsC1.length * 10) +   // المحطة الأولى
+    (questionsC2.length * 15) +   // المحطة الثانية
+    (questionsC3.length * 15) +   // المحطة الثالثة
+    ((matchPairs.length + questionsC4.length) * 10); // المحطة الرابعة
+
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalScoreLabel').textContent = `من ${maxScore} نقطة`;
+  
+  let msg = '';
+  const ratio = score / maxScore;
+  if (ratio >= 0.85) msg = '🏅 مهندس فيزيائي متميز! أداء استثنائي.';
+  else if (ratio >= 0.65) msg = '🌟 مهندس متقن! أداء جيد جداً.';
+  else if (ratio >= 0.45) msg = '👍 جيد، تحتاج لمراجعة بعض القوانين.';
+  else msg = '📖 تحتاج إلى إعادة مراجعة الدروس وحل المزيد من التمارين.';
+  
+  document.getElementById('finalMessage').textContent = msg;
+  
+  goToScreen('screen-result');
+}
+</script>
+</body>
+</html>
