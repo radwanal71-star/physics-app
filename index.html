@@ -14,6 +14,7 @@
             --accent: #ff9800;
             --shadow: 0 4px 15px rgba(0,0,0,0.1);
             --radius: 16px;
+            --success: #2e7d32;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, sans-serif; }
         body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
@@ -32,7 +33,6 @@
 
         .container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; width: 100%; flex: 1; }
 
-        /* تصميم بطاقات المواد */
         .section-title { text-align: center; margin-bottom: 1.5rem; color: var(--primary-dark); font-size: 1.5rem; }
         
         .grid-menu {
@@ -59,10 +59,8 @@
         .menu-card .icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
         .menu-card h3 { color: var(--primary); font-size: 1.3rem; }
 
-        /* إخفاء الأقسام الفرعية حتى يتم اختيار المادة */
         .sub-menu { display: none; margin-top: 2rem; animation: fadeIn 0.4s ease; }
         .sub-menu.active { display: block; }
-        
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
         .grades-grid {
@@ -88,15 +86,14 @@
         }
         .grade-btn:hover { background: var(--primary); color: white; }
 
-        /* أزرار العودة */
         .back-btn {
             background: transparent; border: none; color: var(--primary);
             font-size: 1rem; font-weight: bold; cursor: pointer;
             margin-bottom: 1rem; display: inline-flex; align-items: center; gap: 0.5rem;
         }
 
-        /* ===== شريط مشاركة الرابط ===== */
-        .share-bar {
+        /* ===== شريط عرض ومشاركة الرابط ===== */
+        .link-display-box {
             background: white;
             padding: 1.5rem;
             border-radius: var(--radius);
@@ -105,36 +102,35 @@
             text-align: center;
             border: 2px dashed var(--primary);
         }
-        .share-bar h3 { color: var(--primary-dark); margin-bottom: 1rem; font-size: 1.2rem; }
-        .share-input-group {
-            display: flex;
-            gap: 0.5rem;
-            max-width: 500px;
-            margin: 0 auto;
-        }
-        .share-input-group input {
-            flex: 1;
-            padding: 0.8rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.9rem;
+        .link-display-box h3 { color: var(--primary-dark); margin-bottom: 1rem; font-size: 1.2rem; }
+        
+        .link-text {
+            display: block;
+            font-size: 1.1rem;
+            color: #007bff;
+            text-decoration: none;
+            word-break: break-all;
+            margin-bottom: 1rem;
             background: #f9fbfd;
-            color: var(--text);
-            text-align: center;
-            direction: ltr; /* لجعل الرابط يظهر من اليسار لليمين */
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid #ddd;
         }
-        .share-input-group button {
+        .link-text:hover { text-decoration: underline; }
+        
+        .copy-btn {
             background: var(--primary);
             color: white;
             border: none;
-            padding: 0.8rem 1.5rem;
+            padding: 0.6rem 2rem;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
             transition: background 0.2s;
+            font-size: 1rem;
         }
-        .share-input-group button:hover { background: var(--primary-dark); }
-        .copy-success { color: var(--success); font-weight: bold; margin-top: 0.5rem; display: none; font-size: 0.9rem;}
+        .copy-btn:hover { background: var(--primary-dark); }
+        .copy-success { color: var(--success); font-weight: bold; margin-top: 0.8rem; display: none; font-size: 0.9rem;}
     </style>
 </head>
 <body>
@@ -180,7 +176,7 @@
             </div>
         </div>
 
-        <!-- قوائم المواد الأخرى (سيتم بناؤها لاحقاً) -->
+        <!-- قوائم المواد الأخرى -->
         <div id="chemistry-menu" class="sub-menu">
             <button class="back-btn" onclick="goBack()">← العودة للمواد</button>
             <h2 class="section-title">الكيمياء</h2>
@@ -197,13 +193,14 @@
             <p style="text-align:center; color:#777;">سيتم إضافة محتوى الرياضيات قريباً إن شاء الله.</p>
         </div>
 
-        <!-- ===== شريط مشاركة الرابط ===== -->
-        <div class="share-bar">
-            <h3>🔗 شارك المنصة مع أصدقائك</h3>
-            <div class="share-input-group">
-                <input type="text" id="platformLink" value="https://radwanal71-star.github.io/physics-app/" readonly>
-                <button onclick="copyLink()">نسخ الرابط</button>
-            </div>
+        <!-- ===== شريط عرض ومشاركة الرابط ===== -->
+        <div class="link-display-box">
+            <h3>🔗 رابط المنصة للمشاركة</h3>
+            <!-- الرابط يظهر كنص أزرق قابل للضغط -->
+            <a href="https://radwanal71-star.github.io/physics-app/" target="_blank" class="link-text" id="platformLinkText">
+                https://radwanal71-star.github.io/physics-app/
+            </a>
+            <button class="copy-btn" onclick="copyLink()">📋 نسخ الرابط</button>
             <div id="copySuccess" class="copy-success">✅ تم نسخ الرابط بنجاح!</div>
         </div>
 
@@ -211,37 +208,26 @@
 
     <script>
         function showGrades(subject) {
-            // إخفاء القائمة الرئيسية
             document.getElementById('main-menu').style.display = 'none';
-            
-            // إخفاء جميع القوائم الفرعية
             document.querySelectorAll('.sub-menu').forEach(el => el.classList.remove('active'));
-            
-            // إظهار القائمة المطلوبة
             document.getElementById(subject + '-menu').classList.add('active');
         }
 
         function goBack() {
-            // إخفاء جميع القوائم الفرعية
             document.querySelectorAll('.sub-menu').forEach(el => el.classList.remove('active'));
-            
-            // إظهار القائمة الرئيسية
             document.getElementById('main-menu').style.display = 'block';
         }
 
         // دالة نسخ الرابط
         function copyLink() {
-            var copyText = document.getElementById("platformLink");
-            copyText.select();
-            copyText.setSelectionRange(0, 99999); /* للأجهزة المحمولة */
+            var linkText = document.getElementById("platformLinkText").innerText;
             
-            navigator.clipboard.writeText(copyText.value).then(function() {
-                // إظهار رسالة النجاح
+            navigator.clipboard.writeText(linkText).then(function() {
                 var successMsg = document.getElementById("copySuccess");
                 successMsg.style.display = "block";
                 setTimeout(function() {
                     successMsg.style.display = "none";
-                }, 3000); // إخفاء الرسالة بعد 3 ثواني
+                }, 3000);
             }).catch(function(err) {
                 alert("حدث خطأ أثناء النسخ: " + err);
             });
