@@ -94,12 +94,52 @@
             font-size: 1rem; font-weight: bold; cursor: pointer;
             margin-bottom: 1rem; display: inline-flex; align-items: center; gap: 0.5rem;
         }
+
+        /* ===== شريط مشاركة الرابط ===== */
+        .share-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-top: 3rem;
+            text-align: center;
+            border: 2px dashed var(--primary);
+        }
+        .share-bar h3 { color: var(--primary-dark); margin-bottom: 1rem; font-size: 1.2rem; }
+        .share-input-group {
+            display: flex;
+            gap: 0.5rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .share-input-group input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #f9fbfd;
+            color: var(--text);
+            text-align: center;
+            direction: ltr; /* لجعل الرابط يظهر من اليسار لليمين */
+        }
+        .share-input-group button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .share-input-group button:hover { background: var(--primary-dark); }
+        .copy-success { color: var(--success); font-weight: bold; margin-top: 0.5rem; display: none; font-size: 0.9rem;}
     </style>
 </head>
 <body>
 
     <header class="header">
-        <!-- تم تعديل العنوان هنا -->
         <h1>🌟 منصة الطيف التعليمية</h1>
         <p>رحلتك نحو التفوق تبدأ هنا</p>
     </header>
@@ -157,6 +197,16 @@
             <p style="text-align:center; color:#777;">سيتم إضافة محتوى الرياضيات قريباً إن شاء الله.</p>
         </div>
 
+        <!-- ===== شريط مشاركة الرابط ===== -->
+        <div class="share-bar">
+            <h3>🔗 شارك المنصة مع أصدقائك</h3>
+            <div class="share-input-group">
+                <input type="text" id="platformLink" value="https://radwanal71-star.github.io/physics-app/" readonly>
+                <button onclick="copyLink()">نسخ الرابط</button>
+            </div>
+            <div id="copySuccess" class="copy-success">✅ تم نسخ الرابط بنجاح!</div>
+        </div>
+
     </main>
 
     <script>
@@ -177,6 +227,24 @@
             
             // إظهار القائمة الرئيسية
             document.getElementById('main-menu').style.display = 'block';
+        }
+
+        // دالة نسخ الرابط
+        function copyLink() {
+            var copyText = document.getElementById("platformLink");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); /* للأجهزة المحمولة */
+            
+            navigator.clipboard.writeText(copyText.value).then(function() {
+                // إظهار رسالة النجاح
+                var successMsg = document.getElementById("copySuccess");
+                successMsg.style.display = "block";
+                setTimeout(function() {
+                    successMsg.style.display = "none";
+                }, 3000); // إخفاء الرسالة بعد 3 ثواني
+            }).catch(function(err) {
+                alert("حدث خطأ أثناء النسخ: " + err);
+            });
         }
     </script>
 </body>
